@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Casita Mágica</title>
+<meta name="theme-color" content="#FF7EB6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@700;800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="view"><div id="world"></div></div>
+<div class="ui top">
+ <button id="mapBtn" class="big">🗺️<small>Mapa</small></button>
+ <div class="title"><b id="pname">Mi Casa</b><small id="rname">Sala</small></div>
+ <button id="addBtn" class="big">➕<small>Personaje</small></button>
+</div>
+<button id="prevR" class="ui arrow l" aria-label="Cuarto anterior">◀</button>
+<button id="nextR" class="ui arrow r" aria-label="Cuarto siguiente">▶</button>
+<button id="editBtn" class="ui edit" hidden>✏️ Cambiar personaje</button>
+<button id="resetBtn" class="ui reset" title="Acomodar de nuevo">🔄</button>
+<div id="pocket" class="pocket"><div id="pocketItems"></div></div>
+<div id="map" class="modal" hidden><div class="box"><div class="mh"><b>🗺️ ¿A dónde vamos?</b><button id="mapClose" class="x">✕</button></div><div id="mapGrid" class="mgrid"></div></div></div>
+<div id="newc" class="modal" hidden><div class="box"><div class="mh"><b>➕ Crear personaje</b><button id="newcClose" class="x">✕</button></div><div id="newcGrid" class="mgrid"></div></div></div>
+<div id="editor" class="modal" hidden><div class="box ed"><div class="mh"><b>✨ Mi personaje</b><button id="edClose" class="x">✕</button></div><div class="edrow"><div id="edPrev" class="edprev"></div><div class="edside"><div id="edTabs" class="tabs"></div><div id="edBody" class="edbody"></div></div></div></div></div>
+<div id="intro"><div class="logo"><span>C</span><span>a</span><span>s</span><span>i</span><span>t</span><span>a</span><br><span>M</span><span>á</span><span>g</span><span>i</span><span>c</span><span>a</span></div>
+ <p>Arrastra a los personajes y las cosas con el dedo.<br>¡Toca todo para ver qué pasa! ✨</p><button id="start">▶ ¡A jugar!</button></div>
+<div id="fade" hidden></div><div id="toast" hidden></div>
+<script src="chars.js"></script><script src="places.js"></script><script src="engine.js"></script>
+</body></html>
