@@ -309,9 +309,11 @@ select.sel{font:inherit;font-weight:800;font-size:15px;padding:10px;border-radiu
 @keyframes pulse3{50%{transform:scale(1.08)}}
 #jump{width:92px;height:92px;touch-action:none;-webkit-user-select:none;user-select:none}#jump .e{font-size:32px}
 #jump.down{transform:scale(.9);background:linear-gradient(#BFE0FA,#8CC6F2)}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 130px);z-index:45;background:linear-gradient(#3FD47A,#19A858);color:#fff;font:800 15px Nunito,sans-serif;padding:12px 18px;border-radius:18px;border:3px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.25);max-width:92vw;animation:pulse2 1.4s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.hgrid{animation:none}}
 @media (prefers-reduced-motion:reduce){#title .logo .w span,#title .tplay{animation:none}#act{animation:none}.toast{animation:none}}
 </style>
+<script>window.MC_BUILD="1795896199156";</script>
 
 <canvas id="c" aria-label="Ciudad en 3D"></canvas>
 <div id="loading"><div>🏙️ Mi Ciudad<small id="loadmsg">Construyendo la ciudad…</small><div class="lb"><i></i></div></div></div>
@@ -3795,6 +3797,16 @@ mode({id:"aserradero",init(){buildAserradero();},
    if(t.grow>0){t.grow-=dt;t.trunk.scale.setScalar(Math.min(1,1-t.grow+0.2));}}
   for(const l of as.logs){l.t+=dt;l.g.position.y=0.3+Math.abs(Math.sin(l.t*3))*0.08;}
   asPickup();as.hudT+=dt;if(as.hudT>1){as.hudT=0;if(!$("banner").hidden)asHud();}}});
+
+/* ==== 46-actualizar.js ==== */
+/* ================= AVISO DE VERSIÓN NUEVA (versión de navegador) ================= */
+const UPD={t:50,shown:false};
+async function checkUpdate(){if(UPD.shown||!/^https?:/.test(location.protocol)||!window.MC_BUILD)return;
+ try{const r=await fetch("version.json?x="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+  if(j.build&&j.build!==window.MC_BUILD&&+j.build>+window.MC_BUILD){UPD.shown=true;const b=document.createElement("button");b.className="updbar";b.innerHTML="✨ ¡Hay una versión nueva de Mi Ciudad! <b>Toca aquí para actualizar</b>";
+   b.onclick=()=>{try{save();}catch(e){}if(typeof pushCloud==="function"&&NET.ok)pushCloud(true).catch(()=>{}).finally(()=>location.reload());else location.reload();};document.body.appendChild(b);sfx("reto");}}catch(e){}}
+mode({id:"actualizar",afterStart(){setTimeout(checkUpdate,8000);},update(dt){UPD.t+=dt;if(UPD.t>180){UPD.t=0;checkUpdate();}}});
+addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate();});
 
 /* ==== 99-main.js ==== */
 /* ================= BUCLE ================= */

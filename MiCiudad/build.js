@@ -9,7 +9,8 @@ const dir = path.join(root, "src/js");
 const files = fs.readdirSync(dir).filter(f => f.endsWith(".js")).sort();
 const js = files.map(f => "/* ==== " + f + " ==== */\n" + fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
 const CDN = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>';
-const game = head + CDN + '\n<script>\n(function(){\n"use strict";\n' + js + '\n})();\n</script>\n';
+const BUILD = String(Date.now());
+const game = head.replace("</style>", "</style>\n<script>window.MC_BUILD=\"" + BUILD + "\";</script>") + CDN + '\n<script>\n(function(){\n"use strict";\n' + js + '\n})();\n</script>\n';
 fs.mkdirSync(path.join(root, "dist"), { recursive: true });
 fs.writeFileSync(path.join(root, "dist/game.html"), game);
 const app = `<!doctype html>
@@ -30,5 +31,6 @@ const web = path.join(root, "../jugar");
 if (fs.existsSync(web)) {
   fs.writeFileSync(path.join(web, "index.html"), app.replace('<meta name="theme-color" content="#9FD8F5">', '<meta name="theme-color" content="#2E7BEF">\n<title>Mi Ciudad</title>\n<link rel="manifest" href="manifest.json">\n<link rel="icon" href="icono-192.png">\n<link rel="apple-touch-icon" href="icono-192.png">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">'));
   fs.copyFileSync(path.join(root, "www/three.min.js"), path.join(web, "three.min.js"));
+  fs.writeFileSync(path.join(web, "version.json"), JSON.stringify({ build: BUILD }));
 }
 console.log("Listo:", files.length, "partes");
