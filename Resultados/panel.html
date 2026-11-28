@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de resultados</title><meta name="robots" content="noindex"><meta name="theme-color" content="#123A78">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Baloo+2:wght@700;800&display=swap">
+<link rel="stylesheet" href="comun.css">
+<style>.list{display:flex;flex-direction:column;gap:8px}.li{border:1px solid var(--linea);border-radius:12px;padding:10px 12px;background:#fff}.li b{font-family:ui-monospace,monospace}
+.li small{color:var(--gris)}.li .acts{display:flex;gap:6px;margin-top:6px}.li .acts button{flex:1;border:0;border-radius:10px;padding:8px;font-weight:800;background:var(--celeste);color:var(--azul)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;color:#fff;background:var(--verde)}.tag.p{background:#E2A511}
+#qrBox{text-align:center}#qrImg{max-width:300px;width:100%;border:1px solid var(--linea);border-radius:12px}</style>
+</head><body>
+<header><div class="sello">NM</div><h1>Panel de resultados</h1><p>Solo para el Dr. Mejía</p></header>
+<main class="wrap">
+ <section class="card" id="login">
+  <h2>🔒 Entrar</h2><p class="muted">Use el mismo correo y contraseña de su cuenta de dueño de Mi Ciudad.</p>
+  <label for="em">Correo</label><input id="em" type="email" autocomplete="username">
+  <label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="err" id="lerr"></div><button class="btn" id="lgo">Entrar</button>
+ </section>
+ <section class="card" id="nuevo" hidden>
+  <h2>➕ Nuevo resultado</h2><p class="muted">Cree el código antes de imprimir el informe. El enlace del PDF lo puede poner ahora o después.</p>
+  <label for="nom">Paciente <small>(solo lo ve usted)</small></label><input id="nom" placeholder="Nombre y apellido">
+  <div class="row"><div><label for="yy">Año de nacimiento</label><input id="yy" inputmode="numeric" maxlength="4" placeholder="1985"></div>
+   <div><label for="ff">Fecha del estudio</label><input id="ff" type="date"></div></div>
+  <label for="es">Estudio</label>
+  <select id="es"><option>Ultrasonido abdominal</option><option>Ultrasonido abdominal, renal y pélvico</option><option>Ultrasonido abdominal, renal y de próstata</option><option>Ultrasonido renal</option><option>Ultrasonido pélvico</option><option>Ultrasonido transvaginal</option><option>Ultrasonido obstétrico</option><option>Ultrasonido de próstata</option><option>Ultrasonido de tiroides</option><option>Ultrasonido de mama</option><option>Ultrasonido testicular</option><option>Ultrasonido musculoesquelético</option><option>Doppler venoso</option><option>Doppler arterial</option><option>Doppler carotídeo</option><option>Radiografía</option><option>Mamografía</option><option>Tomografía (TC)</option><option>Resonancia magnética (RM)</option><option>Lectura de estudios</option><option value="otro">Otro…</option></select>
+  <input id="esOtro" placeholder="Escriba el estudio" hidden style="margin-top:8px">
+  <label for="url">Enlace del PDF en Google Drive <small>(opcional ahora)</small></label><input id="url" placeholder="https://drive.google.com/…">
+  <div class="err" id="nerr"></div><button class="btn verde" id="crear">✨ Crear código y QR</button>
+ </section>
+ <section class="card" id="qrBox" hidden>
+  <h2>✅ QR listo para el informe</h2><p class="muted">Descargue la imagen y péguela en el Word del informe LABEX (abajo, junto a la firma).</p>
+  <img id="qrImg" alt="Código QR del resultado"><div class="code" id="qrCode" style="margin-top:8px"></div>
+  <div class="row"><a class="btn" id="qrDl" download>⬇️ Descargar imagen</a><button class="btn claro" id="qrCopy">📋 Copiar código</button></div>
+ </section>
+ <section class="card" id="lista" hidden><h2>🗂️ Resultados creados</h2><p class="muted">Agregue el enlace del PDF a los que dicen "Pendiente".</p><div class="list" id="items"></div></section>
+ <section class="card" id="ayuda" hidden><h2>❓ Cómo sacar el enlace del PDF</h2><p class="muted">1. Guarde el PDF del informe en su Google Drive.<br>2. Toque los 3 puntos del archivo → <b>Compartir</b> → <b>Acceso general: Cualquier persona con el enlace</b>.<br>3. Toque <b>Copiar enlace</b> y péguelo aquí.</p></section>
+</main>
+<script src="qrcode.js"></script>
+<script>
+const KEY="AIzaSyCcK3SfW8lpa5fiDyr8BJzofaRqG3zTfg8",DB="https://mi-ciudad-c3dd2-default-rtdb.firebaseio.com",BASE="https://nmejiaglez.github.io/Programas-/Resultados/";
+const $=id=>document.getElementById(id);const B32="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+let A=null;try{A=JSON.parse(localStorage.getItem("resPanel")||"null");}catch(e){}
+async function idt(m,b){const r=await fetch("https://identitytoolkit.googleapis.com/v1/"+m+"?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});const j=await r.json();if(j.error)throw new Error(j.error.message);return j;}
+async function tok(){if(A&&Date.now()<A.exp-60000)return A.t;const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(A.r)});const j=await r.json();if(j.error)throw new Error("Vuelva a entrar");A={uid:j.user_id,t:j.id_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000};localStorage.setItem("resPanel",JSON.stringify(A));return A.t;}
+async function db(m,p,d){const r=await fetch(DB+"/"+p+".json?auth="+encodeURIComponent(await tok()),{method:m,headers:{"Content-Type":"application/json"},body:d===undefined?undefined:JSON.stringify(d)});const j=await r.json();if(j&&j.error)throw new Error(j.error);return j;}
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+const pretty=c=>"LBX-"+c.slice(0,4)+"-"+c.slice(4);
+function okUrl(u){return !u||/^https:\/\/(drive|docs)\.google\.com\//.test(u)||/^https:\/\/[^ ]+\.pdf(\?|$)/i.test(u);}
+async function enter(){try{await tok();const adm=await db("GET","admins/"+A.uid);if(adm!==true){$("lerr").textContent="Esta cuenta no es de dueño.";localStorage.removeItem("resPanel");A=null;$("login").hidden=false;return;}
+ $("login").hidden=true;$("nuevo").hidden=false;$("lista").hidden=false;$("ayuda").hidden=false;$("ff").value=new Date().toISOString().slice(0,10);loadList();}catch(e){$("login").hidden=false;$("lerr").textContent=e.message.indexOf("Permission")>=0?"Falta poner las reglas nuevas en Firebase.":e.message;}}
+$("lgo").onclick=async()=>{$("lerr").textContent="";try{const j=await idt("accounts:signInWithPassword",{email:$("em").value.trim(),password:$("pw").value,returnSecureToken:true});A={uid:j.localId,t:j.idToken,r:j.refreshToken,exp:Date.now()+j.expiresIn*1000};localStorage.setItem("resPanel",JSON.stringify(A));enter();}catch(e){$("lerr").textContent="Correo o contraseña incorrectos.";}};
+$("es").onchange=()=>{$("esOtro").hidden=$("es").value!=="otro";};
+function qrPng(code){return new Promise(res=>{const qr=qrcode(0,"M");qr.addData(BASE+"?c="+code);qr.make();const n=qr.getModuleCount();
+ const c=document.createElement("canvas");c.width=520;c.height=640;const x=c.getContext("2d");x.fillStyle="#FFF";x.fillRect(0,0,520,640);
+ const size=440,cell=size/(n+4),ox=40+cell*2,oy=66+cell*2;x.fillStyle="#123A78";for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))x.fillRect(Math.floor(ox+k*cell),Math.floor(oy+r*cell),Math.ceil(cell),Math.ceil(cell));
+ x.textAlign="center";x.font="800 30px Nunito, Arial";x.fillText("Su resultado en digital",260,46);
+ x.font="800 30px Consolas, monospace";x.fillText(pretty(code),260,556);x.font="700 20px Nunito, Arial";x.fillStyle="#5E6E80";x.fillText("Escanee con la cámara y escriba",260,592);x.fillText("su año de nacimiento",260,618);
+ res(c.toDataURL("image/png"));});}
+async function showQR(code){const png=await qrPng(code);$("qrImg").src=png;$("qrDl").href=png;$("qrDl").download="QR_"+pretty(code)+".png";$("qrCode").textContent=pretty(code);$("qrBox").hidden=false;$("qrBox").scrollIntoView({behavior:"smooth"});$("qrCopy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(pretty(code));$("qrCopy").textContent="✅ Copiado";setTimeout(()=>$("qrCopy").textContent="📋 Copiar código",1500);};}
+$("crear").onclick=async()=>{$("nerr").textContent="";const y=$("yy").value.trim(),u=$("url").value.trim();const est=$("es").value==="otro"?$("esOtro").value.trim():$("es").value;
+ if(!/^(19|20)\d\d$/.test(y))return $("nerr").textContent="Escriba el año de nacimiento con 4 números.";if(!est)return $("nerr").textContent="Escriba el estudio.";if(!okUrl(u))return $("nerr").textContent="El enlace debe ser de Google Drive.";
+ $("crear").disabled=true;try{let code="";for(let i=0;i<8;i++)code+=B32[crypto.getRandomValues(new Uint32Array(1))[0]%B32.length];const k=await sha(code+"|"+y);const f=$("ff").value.split("-").reverse().join("/");
+  await db("PUT","resultados/"+k,{e:est,f,u:u||""});await db("PUT","resultados_admin/"+code,{k,y,n:$("nom").value.trim(),e:est,f,u:u||"",t:{".sv":"timestamp"}});
+  await showQR(code);$("nom").value="";$("yy").value="";$("url").value="";loadList();}catch(e){$("nerr").textContent=e.message.indexOf("Permission")>=0?"Falta poner las reglas nuevas en Firebase.":e.message;}$("crear").disabled=false;};
+async function loadList(){const d=await db("GET","resultados_admin").catch(()=>null)||{};const box=$("items");box.innerHTML="";
+ const ks=Object.keys(d).sort((a,b)=>(d[b].t||0)-(d[a].t||0)).slice(0,60);if(!ks.length){box.innerHTML='<p class="muted">Todavía no hay resultados.</p>';return;}
+ ks.forEach(code=>{const r=d[code];const el=document.createElement("div");el.className="li";
+  el.innerHTML=`<b>${pretty(code)}</b> <span class="tag ${r.u?"":"p"}">${r.u?"Listo":"Pendiente"}</span><br><small>${(r.n||"Sin nombre").replace(/</g,"")} · ${r.e} · ${r.f} · nac. ${r.y}</small><div class="acts"><button data-a="url">🔗 ${r.u?"Cambiar":"Poner"} enlace</button><button data-a="qr">🔳 QR</button><button data-a="del">🗑️</button></div>`;
+  el.querySelector('[data-a="url"]').onclick=async()=>{const u=prompt("Pegue el enlace del PDF en Google Drive:",r.u||"");if(u===null)return;if(!okUrl(u.trim()))return alert("El enlace debe ser de Google Drive.");await db("PATCH","resultados/"+r.k,{u:u.trim()});await db("PATCH","resultados_admin/"+code,{u:u.trim()});loadList();};
+  el.querySelector('[data-a="qr"]').onclick=()=>showQR(code);
+  el.querySelector('[data-a="del"]').onclick=async()=>{if(!confirm("¿Borrar el acceso digital de "+pretty(code)+"? El paciente ya no podrá descargarlo."))return;await db("DELETE","resultados/"+r.k);await db("DELETE","resultados_admin/"+code);loadList();};
+  box.appendChild(el);});}
+if(A)enter();
+</script>
+</body></html>

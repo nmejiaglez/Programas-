@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi resultado · Dr. Néstor Mejía</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#123A78">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Baloo+2:wght@700;800&display=swap">
+<link rel="stylesheet" href="comun.css">
+</head><body>
+<header><div class="sello">NM</div><h1>Descargue su resultado</h1><p>Dr. Néstor José Mejía González · Radiología e Imagen · Código MINSA 37294</p></header>
+<main class="wrap">
+ <section class="card" id="buscar">
+  <h2>📄 Su estudio en digital</h2>
+  <p class="muted">Escriba el código que viene en su informe y su año de nacimiento.</p>
+  <label for="cod">Código del informe</label>
+  <input id="cod" class="code" placeholder="LBX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <label for="anio">Año de nacimiento del paciente</label>
+  <input id="anio" inputmode="numeric" maxlength="4" placeholder="Ej.: 1985">
+  <div class="err" id="err" role="alert"></div>
+  <button class="btn" id="ver">🔎 Buscar mi resultado</button>
+ </section>
+ <section class="card" id="res" hidden>
+  <div class="ok"><b id="rEst"></b><br><span id="rFec" class="muted"></span></div>
+  <a class="btn verde" id="rLink" target="_blank" rel="noopener">📥 Ver y descargar mi resultado</a>
+  <p class="muted" style="margin-top:10px">Se abre su informe. Para guardarlo, toque el botón de descargar (⬇️) o "Guardar". Puede mostrarlo a su médico desde el teléfono.</p>
+ </section>
+ <section class="card" id="pend" hidden><h2>⏳ Todavía no está listo</h2><p class="muted">Su resultado se está preparando. Vuelva a intentarlo más tarde con el mismo código.</p></section>
+ <section class="card">
+  <h2>📅 ¿Necesita otra cita?</h2><p class="muted">Ultrasonido, Doppler y lectura de estudios. También a domicilio.</p>
+  <a class="btn claro" href="../Citas/">Agendar una cita</a>
+ </section>
+ <footer>🔒 Sus datos son privados: solo se abren con su código y su año de nacimiento.</footer>
+</main>
+<script>
+const DB="https://mi-ciudad-c3dd2-default-rtdb.firebaseio.com";
+const $=id=>document.getElementById(id);
+function norm(c){return String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^LBX/,"");}
+function pretty(c){c=norm(c);return "LBX-"+c.slice(0,4)+(c.length>4?"-"+c.slice(4,8):"");}
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+const q=new URLSearchParams(location.search).get("c");if(q){$("cod").value=pretty(q);setTimeout(()=>$("anio").focus(),200);}
+$("cod").addEventListener("blur",()=>{if(norm($("cod").value))$("cod").value=pretty($("cod").value);});
+$("ver").onclick=async()=>{const c=norm($("cod").value),y=$("anio").value.trim();$("err").textContent="";$("res").hidden=$("pend").hidden=true;
+ if(c.length!==8)return $("err").textContent="El código tiene 8 letras o números (LBX-XXXX-XXXX).";
+ if(!/^(19|20)\d\d$/.test(y))return $("err").textContent="Escriba el año de nacimiento con 4 números.";
+ $("ver").disabled=true;$("ver").textContent="Buscando…";
+ try{const k=await sha(c+"|"+y);const r=await fetch(DB+"/resultados/"+k+".json");const d=r.ok?await r.json():null;
+  if(!d){$("err").textContent="No encontramos ese código con ese año. Revise que estén bien escritos.";}
+  else if(!d.u){$("pend").hidden=false;}
+  else{$("rEst").textContent="🩻 "+(d.e||"Estudio");$("rFec").textContent=d.f?"Fecha: "+d.f:"";$("rLink").href=d.u;$("res").hidden=false;$("res").scrollIntoView({behavior:"smooth"});}}
+ catch(e){$("err").textContent="Sin conexión. Intente de nuevo.";}
+ $("ver").disabled=false;$("ver").textContent="🔎 Buscar mi resultado";};
+$("anio").addEventListener("keydown",e=>{if(e.key==="Enter")$("ver").click();});
+</script>
+</body></html>
