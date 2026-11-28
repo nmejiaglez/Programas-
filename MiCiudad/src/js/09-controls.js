@@ -3,7 +3,7 @@ const keys={};let joy={id:null,x:0,y:0,ox:0,oy:0},drag={id:null,x:0,y:0};
 let camYaw=0,camPitch=0.36,camDist=11,camShake=0;
 let uiOpen=false;const isTouch=matchMedia("(pointer:coarse)").matches||"ontouchstart" in window;
 addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;keys[e.code]=true;
- if(e.code==="Space"){e.preventDefault();doJump();}
+ if(e.code==="Space"){e.preventDefault();if(!e.repeat)doJump();}
  if((e.code==="KeyE"||e.code==="Enter")&&!uiOpen&&nearSpot)useSpot();
  if((e.code==="KeyF"||e.code==="KeyJ")&&!uiOpen)doAttack();});
 addEventListener("keyup",e=>{keys[e.code]=false;});
@@ -17,9 +17,15 @@ function endPtr(e){if(e.pointerId===joy.id){joy.id=null;joy.x=0;joy.y=0;$("joy")
 canvas.addEventListener("pointerup",endPtr);canvas.addEventListener("pointercancel",endPtr);
 canvas.addEventListener("wheel",e=>{camDist=Math.max(6,Math.min(22,camDist+e.deltaY*0.01));},{passive:true});
 let jumpHeld=false;
-function doJump(){if(swingRun){swingRun.stop=true;return;}if(uiOpen||P.dead||P.lock||(player&&player.fall>0))return;if(P.ground){P.vy=S.perm.salto?11:7.5;P.ground=false;P.plat=null;sfx("salto");if(typeof retoAdd==="function")retoAdd("saltos",1);}}
-$("jump").addEventListener("click",doJump);
-$("jump").addEventListener("pointerdown",()=>{jumpHeld=true;});addEventListener("pointerup",()=>{jumpHeld=false;});
+// salto: responde al tocar (no al soltar), perdona un instante después de salir del borde y recuerda el toque justo antes de caer
+let jumpBuf=0,coyote=0,jumpCut=false;
+const JUMP_V=10.2,JUMP_V_PRO=13.2,GRAV=24;
+function doJump(){if(swingRun){swingRun.stop=true;return;}if(uiOpen||P.dead||P.lock||(player&&player.fall>0))return;jumpBuf=0.18;tryJump();}
+function tryJump(){if(jumpBuf<=0)return;if(!(P.ground||coyote>0))return;jumpBuf=0;coyote=0;jumpCut=false;P.vy=S.perm.salto?JUMP_V_PRO:JUMP_V;P.ground=false;P.plat=null;sfx("salto");if(typeof retoAdd==="function")retoAdd("saltos",1);}
+function releaseJump(){jumpHeld=false;if(P.vy>3&&!jumpCut){P.vy*=0.6;jumpCut=true;}}
+const jb=$("jump");jb.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();jumpHeld=true;doJump();jb.classList.add("down");});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>jb.addEventListener(ev,()=>{if(jumpHeld)releaseJump();jb.classList.remove("down");}));
+addEventListener("keyup",e=>{if(e.code==="Space")releaseJump();});
 $("ride").addEventListener("click",()=>{if(!S.vehicle)return;S.riding=!S.riding;buildPlayer();save();});
 $("act").addEventListener("click",()=>{if(nearSpot)useSpot();});
 $("atk").addEventListener("click",()=>doAttack());
@@ -57,13 +63,15 @@ function updatePlayer(dt){
   const target=Math.atan2(vx,vz);let d=target-P.face;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;P.face+=d*Math.min(1,dt*12);}
  if(P.push){P.x+=P.push.x*dt;P.z+=P.push.z*dt;}
  // gravedad y suelo
- P.vy-=22*dt;
+ P.vy-=GRAV*(P.vy<0?1.15:1)*dt;if(P.vy<-26)P.vy=-26;
+ if(jumpBuf>0)jumpBuf-=dt;if(coyote>0)coyote-=dt;
  if(P.vy<0&&wingsOn()&&!P.ground)P.vy=Math.max(P.vy,jumpHeld||keys.Space?-1.6:-4.2);
  const sup=support(P.x,P.z,P.y);
  let ny=P.y+P.vy*dt;
  if(ny<=sup.y&&P.y>=sup.y-0.5){ny=sup.y;if(P.vy<-19&&!P.ground&&!wingsOn()&&!vehicleObj&&!(sup.plat&&sup.plat.bounce))trip("¡Ay! Qué caída");P.vy=0;if(!P.ground&&sup.plat&&sup.plat.onLand)sup.plat.onLand(sup.plat);P.ground=true;P.plat=sup.plat;if(sup.plat&&sup.plat.bounce){P.vy=sup.plat.bounce;P.ground=false;P.plat=null;}}
- else{P.ground=false;P.plat=null;}
+ else{if(P.ground&&P.vy<=0)coyote=0.14;P.ground=false;P.plat=null;}
  P.y=ny;
+ if(jumpBuf>0&&P.ground)tryJump();
  if(P.plat&&P.plat.onStand)P.plat.onStand(P.plat,dt);
  if(curZone.killY!=null&&P.y<curZone.killY&&!P.dead){if(curZone.onFall)curZone.onFall();else respawn();}
  if(P.inv>0)P.inv-=dt;
