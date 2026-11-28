@@ -1,0 +1,6 @@
+{
+  "appId": "com.drmejia.casitamagica",
+  "appName": "Casita Mágica",
+  "webDir": "www",
+  "android": { "backgroundColor": "#C9A7FF" }
+}

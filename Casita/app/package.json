@@ -1,0 +1,11 @@
+{
+  "name": "casita-magica",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Casita Mágica: casa de muñecas para tocar e imaginar",
+  "dependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/cli": "6.2.0",
+    "@capacitor/core": "6.2.0"
+  }
+}
