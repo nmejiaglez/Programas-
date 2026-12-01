@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Presupuesto de Obra</title><meta name="theme-color" content="#1F3A5F">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap">
+<style>
+:root{--az:#1F3A5F;--az2:#2D5B8F;--ce:#EEF3F9;--li:#D6DFEA;--tx:#1C2733;--gr:#5D6B7A;--ok:#1E8E5A;--na:#E07A1F;--bg:#F5F7FA;--rojo:#C0392B}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+header{background:var(--az);color:#fff;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:20px}header small{opacity:.8}
+.hbtn{display:flex;gap:6px;flex-wrap:wrap}.hbtn button,.hbtn label{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:9px;padding:7px 11px;cursor:pointer;font-weight:700;font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--li);padding:0 10px;position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;padding:12px 14px;font-weight:700;color:var(--gr);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+nav button.on{color:var(--az);border-color:var(--na)}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--li);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(31,58,95,.05)}
+h2{margin:0 0 4px;font-size:19px;color:var(--az)}h3{margin:14px 0 6px;font-size:15px;color:var(--az)}
+.muted{color:var(--gr);font-size:13px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:700;color:var(--gr)}
+input,select{border:1px solid var(--li);border-radius:8px;padding:7px 9px;background:#fff;min-width:0;width:100%}
+input:focus,select:focus{outline:2px solid #9DB8D9;border-color:var(--az2)}
+.tw{overflow-x:auto;border:1px solid var(--li);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--ce);color:var(--az);text-align:left;font-weight:800;padding:8px;position:sticky;top:0;white-space:nowrap}
+td{border-top:1px solid #EDF1F6;padding:5px 8px;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td input{padding:5px 7px}td input.num{text-align:right;width:100px}td input.wide{min-width:220px}
+tr.cap td{background:#F2F6FB;font-weight:800;color:var(--az)}tr.sub td{font-weight:800;background:#FAFBFD}
+.btn{border:0;border-radius:9px;padding:8px 13px;font-weight:800;cursor:pointer;background:var(--az2);color:#fff}
+.btn.v{background:var(--ok)}.btn.n{background:var(--na)}.btn.g{background:var(--ce);color:var(--az)}.btn.r{background:#FBEAEA;color:var(--rojo)}
+.x{border:0;background:none;color:var(--rojo);font-size:16px;cursor:pointer;padding:2px 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.k{background:var(--ce);border-radius:12px;padding:12px}.k b{display:block;font-size:20px;color:var(--az)}.k small{color:var(--gr);font-weight:700}
+.k.big{background:var(--az);color:#fff}.k.big b{color:#fff;font-size:24px}.k.big small{color:#C9D8EA}
+.bar{height:10px;border-radius:6px;background:#E6ECF3;overflow:hidden}.bar i{display:block;height:100%;background:var(--az2)}
+.apuSel{display:flex;gap:8px;flex-wrap:wrap}.apuSel button{border:1px solid var(--li);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700;font-size:13px}.apuSel button.on{background:var(--az);color:#fff;border-color:var(--az)}
+.note{background:#FFF7E6;border:1px solid #F3D9A4;border-radius:10px;padding:10px 12px;font-size:13px}
+.tot{font-size:16px}
+.calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.calc .card{margin:0}.res{background:#E9F7EF;border-radius:10px;padding:10px;margin-top:8px;font-weight:700}
+/* impresión */
+#print{display:none}
+@media print{body{background:#fff}header,nav,main{display:none!important}#print{display:block;padding:0;font-size:11.5px}
+ #print h1{font-size:18px;margin:0}#print table{font-size:11px}#print th{background:#E8EEF6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #print tr.cap td{background:#F2F6FB!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:letter;margin:14mm}}
+.ph{display:flex;justify-content:space-between;border-bottom:2px solid #1F3A5F;padding-bottom:6px;margin-bottom:8px}
+</style></head><body>
+<header><div><h1>🏗️ Presupuesto de Obra</h1><small>Análisis de precios unitarios · materiales · mano de obra · equipo</small></div>
+ <div class="hbtn"><button id="bPrint">🖨️ Imprimir / PDF</button><button id="bCsv">📊 Excel (CSV)</button><button id="bSave">💾 Guardar archivo</button><label>📂 Abrir archivo<input type="file" id="fOpen" accept=".json" hidden></label><button id="bNew">🆕 Nuevo</button></div></header>
+<nav id="tabs"></nav>
+<main>
+ <section data-tab="proyecto">
+  <div class="card"><h2>Datos del proyecto</h2><p class="muted">Se guardan solos en este navegador.</p><div class="grid" id="pForm"></div></div>
+  <div class="card"><h2>Parámetros de costo</h2><p class="muted">Porcentajes que se aplican al presupuesto. Las prestaciones se suman al jornal de cada trabajador.</p><div class="grid" id="kForm"></div>
+   <div class="note" style="margin-top:12px">ℹ️ <b>Prestaciones sociales (Nicaragua) por defecto 48.49 %:</b> vacaciones 8.33 % + aguinaldo 8.33 % + indemnización 8.33 % + INSS patronal 21.5 % + INATEC 2 %. Ajústelo si su caso es diferente (por ejemplo INSS patronal 19 % para empresas con menos de 50 trabajadores).</div></div>
+ </section>
+ <section data-tab="presupuesto" hidden>
+  <div class="card"><h2>Presupuesto</h2><p class="muted">Agregue actividades y su cantidad. El precio unitario sale del análisis (APU) de cada actividad.</p>
+   <div class="row"><select id="addApu" style="max-width:420px"></select><input id="addCant" class="num" type="number" step="any" placeholder="Cantidad" style="width:120px"><button class="btn v" id="addItem">➕ Agregar al presupuesto</button></div>
+   <div class="tw" style="margin-top:12px"><table id="tPres"></table></div></div>
+ </section>
+ <section data-tab="apu" hidden>
+  <div class="card"><h2>Análisis de precios unitarios (APU)</h2><p class="muted">Elija una actividad para ver y editar cuánto material, mano de obra y equipo lleva <b>por unidad</b>.</p>
+   <div class="apuSel" id="apuList"></div><div class="row"><button class="btn n" id="newApu">➕ Nueva actividad</button><button class="btn g" id="dupApu">📄 Duplicar</button><button class="btn r" id="delApu">🗑️ Borrar actividad</button></div></div>
+  <div class="card" id="apuCard"></div>
+ </section>
+ <section data-tab="materiales" hidden><div class="card"><h2>Materiales</h2><p class="muted">Precio unitario con IVA de ferretería, y % de desperdicio que se agrega a la cantidad.</p><div class="tw"><table id="tMat"></table></div><div class="row"><button class="btn v" id="addMat">➕ Agregar material</button><input id="fMat" placeholder="🔎 Buscar material" style="max-width:260px"></div></div></section>
+ <section data-tab="mano" hidden><div class="card"><h2>Mano de obra</h2><p class="muted">Jornal (pago por día). El costo real incluye las prestaciones sociales.</p><div class="tw"><table id="tMo"></table></div><div class="row"><button class="btn v" id="addMo">➕ Agregar oficio</button></div></div></section>
+ <section data-tab="equipo" hidden><div class="card"><h2>Equipo y maquinaria</h2><p class="muted">Alquiler o costo por unidad de uso. La herramienta menor se calcula como % de la mano de obra.</p><div class="tw"><table id="tEq"></table></div><div class="row"><button class="btn v" id="addEq">➕ Agregar equipo</button></div></div></section>
+ <section data-tab="resumen" hidden><div class="card"><h2>Resumen del presupuesto</h2><div class="kpi" id="kpis"></div></div><div class="card"><h3>Costo por capítulo</h3><div id="caps"></div></div><div class="card"><h3>Lista total de materiales a comprar</h3><p class="muted">Cantidades con desperdicio, sumando todas las actividades.</p><div class="tw"><table id="tCompra"></table></div></div><div class="card"><h3>Mano de obra total</h3><div class="tw"><table id="tDias"></table></div></div></section>
+ <section data-tab="calc" hidden><div class="calc">
+  <div class="card"><h3>🧱 Paredes de bloque</h3><div class="grid"><label class="f">Largo (m)<input id="cwL" type="number" step="any" value="10"></label><label class="f">Alto (m)<input id="cwH" type="number" step="any" value="2.8"></label><label class="f">Puertas/ventanas (m²)<input id="cwV" type="number" step="any" value="3"></label></div><div class="res" id="cwR"></div></div>
+  <div class="card"><h3>🪨 Volumen de concreto</h3><div class="grid"><label class="f">Largo (m)<input id="ccL" type="number" step="any" value="4"></label><label class="f">Ancho (m)<input id="ccA" type="number" step="any" value="3"></label><label class="f">Espesor (m)<input id="ccE" type="number" step="any" value="0.1"></label></div><div class="res" id="ccR"></div></div>
+  <div class="card"><h3>🏠 Techo a dos aguas</h3><div class="grid"><label class="f">Largo (m)<input id="ctL" type="number" step="any" value="10"></label><label class="f">Ancho (m)<input id="ctA" type="number" step="any" value="7"></label><label class="f">Pendiente (%)<input id="ctP" type="number" step="any" value="20"></label><label class="f">Alero (m)<input id="ctV" type="number" step="any" value="0.6"></label></div><div class="res" id="ctR"></div></div>
+  <div class="card"><h3>🟫 Piso / repello</h3><div class="grid"><label class="f">Largo (m)<input id="cpL" type="number" step="any" value="8"></label><label class="f">Ancho (m)<input id="cpA" type="number" step="any" value="7.5"></label></div><div class="res" id="cpR"></div></div>
+ </div></section>
+</main>
+<div id="print"></div>
+<script src="datos.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),SAVE="presupuestoObra.v1";
+let S,curApu=null,tab="proyecto";
+const fmt=(n,d=2)=>(isFinite(n)?n:0).toLocaleString("es-NI",{minimumFractionDigits:d,maximumFractionDigits:d});
+const money=n=>"C$ "+fmt(n);const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid=p=>p+Math.random().toString(36).slice(2,7);
+function fromBase(){const B=JSON.parse(JSON.stringify(DATOS_BASE));B.proyecto.fecha=new Date().toISOString().slice(0,10);
+ return {proyecto:B.proyecto,params:B.params,materiales:B.materiales.map(([id,nombre,unidad,precio,desp])=>({id,nombre,unidad,precio,desp})),
+  mano:B.mano.map(([id,oficio,unidad,jornal])=>({id,oficio,unidad,jornal})),equipo:B.equipo.map(([id,nombre,unidad,precio])=>({id,nombre,unidad,precio})),
+  apus:B.apus.map(([id,nombre,unidad,cap,m,o,e])=>({id,nombre,unidad,cap,mats:m.map(([r,c])=>({r,c})),mo:o.map(([r,c])=>({r,c})),eq:e.map(([r,c])=>({r,c}))})),
+  items:B.items.map(([a,c])=>({id:uid("i"),a,c}))};}
+function load(){try{S=JSON.parse(localStorage.getItem(SAVE)||"null");}catch(e){S=null;}if(!S)S=fromBase();}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}},250);}
+const M=id=>S.materiales.find(x=>x.id===id),O=id=>S.mano.find(x=>x.id===id),E=id=>S.equipo.find(x=>x.id===id),A=id=>S.apus.find(x=>x.id===id);
+/* ---------- cálculo ---------- */
+function apuCost(a){const P=S.params;let mat=0,mo=0,eq=0;
+ for(const r of a.mats){const m=M(r.r);if(m)mat+=r.c*(1+(+m.desp||0)/100)*m.precio;}
+ for(const r of a.mo){const o=O(r.r);if(o)mo+=r.c*o.jornal*(1+P.prest/100);}
+ for(const r of a.eq){const e=E(r.r);if(e)eq+=r.c*e.precio;}
+ const herr=mo*P.herr/100;return {mat,mo,herr,eq,cd:mat+mo+herr+eq};}
+function totals(){const P=S.params;let mat=0,mo=0,herr=0,eq=0;const caps={};
+ for(const it of S.items){const a=A(it.a);if(!a)continue;const c=apuCost(a);const q=+it.c||0;mat+=c.mat*q;mo+=c.mo*q;herr+=c.herr*q;eq+=c.eq*q;caps[a.cap]=(caps[a.cap]||0)+c.cd*q;}
+ const cd=mat+mo+herr+eq,ind=cd*P.ind/100,imp=cd*P.imp/100,util=(cd+ind+imp)*P.util/100,sub=cd+ind+imp+util,iva=P.ivaOn?sub*P.iva/100:0;
+ return {mat,mo,herr,eq,cd,ind,imp,util,sub,iva,total:sub+iva,caps};}
+/* ---------- pestañas ---------- */
+const TABS=[["proyecto","📋 Proyecto"],["presupuesto","💰 Presupuesto"],["apu","🧮 Análisis (APU)"],["materiales","🧱 Materiales"],["mano","👷 Mano de obra"],["equipo","🚜 Equipo"],["resumen","📈 Resumen"],["calc","📐 Calculadoras"]];
+function showTab(t){tab=t;$("tabs").innerHTML=TABS.map(([k,n])=>`<button class="${k===t?"on":""}" data-t="${k}">${n}</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+ document.querySelectorAll("main>section").forEach(s=>s.hidden=s.dataset.tab!==t);render();}
+function render(){({proyecto:rProyecto,presupuesto:rPres,apu:rApu,materiales:rMat,mano:rMo,equipo:rEq,resumen:rRes,calc:rCalc})[tab]();}
+/* ---------- proyecto ---------- */
+function field(obj,k,label,type,step){return `<label class="f">${label}<input data-k="${k}" type="${type||"text"}" ${step?'step="'+step+'"':""} value="${esc(obj[k])}"></label>`;}
+function rProyecto(){const p=S.proyecto,k=S.params;
+ $("pForm").innerHTML=field(p,"nombre","Nombre del proyecto")+field(p,"cliente","Cliente / propietario")+field(p,"lugar","Lugar")+field(p,"fecha","Fecha","date")+field(p,"area","Área construida (m²)","number","any")+field(p,"elaboro","Elaborado por")+field(p,"tc","Tipo de cambio (C$ por US$)","number","any");
+ $("pForm").querySelectorAll("input").forEach(i=>i.oninput=()=>{p[i.dataset.k]=i.type==="number"?+i.value:i.value;save();});
+ $("kForm").innerHTML=field(k,"prest","Prestaciones sociales (%)","number","any")+field(k,"herr","Herramienta menor (% de mano de obra)","number","any")+field(k,"ind","Costos indirectos (%)","number","any")+field(k,"imp","Imprevistos (%)","number","any")+field(k,"util","Utilidad (%)","number","any")+field(k,"iva","IVA (%)","number","any")+
+  `<label class="f">¿Aplicar IVA?<select data-k="ivaOn"><option value="1" ${k.ivaOn?"selected":""}>Sí</option><option value="0" ${!k.ivaOn?"selected":""}>No</option></select></label>`;
+ $("kForm").querySelectorAll("input,select").forEach(i=>i.oninput=i.onchange=()=>{k[i.dataset.k]=i.dataset.k==="ivaOn"?i.value==="1":+i.value;save();});}
+/* ---------- presupuesto ---------- */
+function rPres(){const sel=$("addApu");sel.innerHTML=groupOpts();
+ const caps=[...new Set(S.items.map(it=>(A(it.a)||{}).cap).filter(Boolean))];let h=`<tr><th>#</th><th>Actividad</th><th>Unidad</th><th class="n">Cantidad</th><th class="n">Precio unitario</th><th class="n">Subtotal</th><th></th></tr>`;let n=0;
+ const T=totals();
+ for(const cap of caps){h+=`<tr class="cap"><td colspan="7">${esc(cap)}</td></tr>`;let sc=0;
+  S.items.forEach((it,idx)=>{const a=A(it.a);if(!a||a.cap!==cap)return;n++;const pu=apuCost(a).cd,st=pu*(+it.c||0);sc+=st;
+   h+=`<tr><td>${n}</td><td><a href="#" data-apu="${a.id}">${esc(a.nombre)}</a></td><td>${esc(a.unidad)}</td><td class="n"><input class="num" type="number" step="any" data-i="${idx}" value="${it.c}"></td><td class="n">${money(pu)}</td><td class="n">${money(st)}</td><td><button class="x" data-del="${idx}" title="Quitar">✕</button></td></tr>`;});
+  h+=`<tr class="sub"><td></td><td colspan="4">Subtotal ${esc(cap)}</td><td class="n">${money(sc)}</td><td></td></tr>`;}
+ const P=S.params;
+ h+=`<tr class="sub"><td></td><td colspan="4">COSTO DIRECTO</td><td class="n">${money(T.cd)}</td><td></td></tr>
+ <tr><td></td><td colspan="4">Costos indirectos (${P.ind} %)</td><td class="n">${money(T.ind)}</td><td></td></tr>
+ <tr><td></td><td colspan="4">Imprevistos (${P.imp} %)</td><td class="n">${money(T.imp)}</td><td></td></tr>
+ <tr><td></td><td colspan="4">Utilidad (${P.util} %)</td><td class="n">${money(T.util)}</td><td></td></tr>
+ <tr class="sub"><td></td><td colspan="4">SUBTOTAL</td><td class="n">${money(T.sub)}</td><td></td></tr>
+ ${P.ivaOn?`<tr><td></td><td colspan="4">IVA (${P.iva} %)</td><td class="n">${money(T.iva)}</td><td></td></tr>`:""}
+ <tr class="cap tot"><td></td><td colspan="4">TOTAL DEL PRESUPUESTO</td><td class="n">${money(T.total)}</td><td></td></tr>
+ <tr><td></td><td colspan="4">Equivalente en dólares (TC ${S.proyecto.tc})</td><td class="n">US$ ${fmt(T.total/(+S.proyecto.tc||1))}</td><td></td></tr>
+ ${S.proyecto.area?`<tr><td></td><td colspan="4">Costo por m² (${S.proyecto.area} m²)</td><td class="n">${money(T.total/S.proyecto.area)}</td><td></td></tr>`:""}`;
+ $("tPres").innerHTML=h;
+ $("tPres").querySelectorAll("input[data-i]").forEach(i=>i.onchange=()=>{S.items[+i.dataset.i].c=+i.value;save();rPres();});
+ $("tPres").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.items.splice(+b.dataset.del,1);save();rPres();});
+ $("tPres").querySelectorAll("[data-apu]").forEach(a=>a.onclick=e=>{e.preventDefault();curApu=a.dataset.apu;showTab("apu");});}
+function groupOpts(sel){const caps=[...new Set(S.apus.map(a=>a.cap))];return caps.map(c=>`<optgroup label="${esc(c)}">${S.apus.filter(a=>a.cap===c).map(a=>`<option value="${a.id}" ${a.id===sel?"selected":""}>${esc(a.nombre)} (${esc(a.unidad)}) — ${money(apuCost(a).cd)}</option>`).join("")}</optgroup>`).join("");}
+$("addItem").onclick=()=>{const a=$("addApu").value,c=+$("addCant").value;if(!a||!(c>0))return alert("Elija la actividad y escriba una cantidad mayor que 0.");S.items.push({id:uid("i"),a,c});$("addCant").value="";save();rPres();};
+/* ---------- APU ---------- */
+function rApu(){if(!curApu||!A(curApu))curApu=(S.apus[0]||{}).id;
+ $("apuList").innerHTML=S.apus.map(a=>`<button class="${a.id===curApu?"on":""}" data-a="${a.id}">${esc(a.nombre)}</button>`).join("");
+ $("apuList").querySelectorAll("button").forEach(b=>b.onclick=()=>{curApu=b.dataset.a;rApu();});
+ const a=A(curApu);if(!a){$("apuCard").innerHTML="<p>No hay actividades.</p>";return;}const P=S.params,c=apuCost(a);
+ const sec=(title,key,list,getter,unitPrice,extra)=>{let h=`<h3>${title}</h3><div class="tw"><table><tr><th>Recurso</th><th>Unidad</th><th class="n">Cantidad por ${esc(a.unidad)}</th>${extra?`<th class="n">${extra}</th>`:""}<th class="n">Precio</th><th class="n">Costo</th><th></th></tr>`;
+  a[key].forEach((r,i)=>{const x=getter(r.r);if(!x){return;}const pu=unitPrice(x),cant=key==="mats"?r.c*(1+(+x.desp||0)/100):r.c;
+   h+=`<tr><td><select data-s="${key}" data-i="${i}">${list.map(z=>`<option value="${z.id}" ${z.id===r.r?"selected":""}>${esc(z.nombre||z.oficio)}</option>`).join("")}</select></td><td>${esc(x.unidad)}</td><td class="n"><input class="num" type="number" step="any" data-c="${key}" data-i="${i}" value="${r.c}"></td>${extra?`<td class="n">${key==="mats"?fmt(cant,3)+" ("+(+x.desp||0)+"%)":fmt(1/(r.c||1),1)+" "+esc(a.unidad)+"/día"}</td>`:""}<td class="n">${money(pu)}</td><td class="n">${money(cant*pu)}</td><td><button class="x" data-d="${key}" data-i="${i}">✕</button></td></tr>`;});
+  h+=`</table></div><div class="row"><button class="btn g" data-add="${key}">➕ Agregar</button></div>`;return h;};
+ $("apuCard").innerHTML=`<div class="grid"><label class="f">Actividad<input id="aN" value="${esc(a.nombre)}"></label><label class="f">Unidad<input id="aU" value="${esc(a.unidad)}"></label><label class="f">Capítulo<input id="aC" value="${esc(a.cap)}" list="capList"></label></div><datalist id="capList">${[...new Set(S.apus.map(x=>x.cap))].map(x=>`<option>${esc(x)}</option>`).join("")}</datalist>`+
+  sec("🧱 Materiales","mats",S.materiales,M,x=>x.precio,"Con desperdicio")+
+  sec("👷 Mano de obra (días por unidad)","mo",S.mano,O,x=>x.jornal*(1+P.prest/100),"Rendimiento")+
+  sec("🚜 Equipo","eq",S.equipo,E,x=>x.precio)+
+  `<h3>Precio unitario</h3><div class="tw"><table>
+   <tr><td>Materiales</td><td class="n">${money(c.mat)}</td></tr><tr><td>Mano de obra (con ${P.prest} % de prestaciones)</td><td class="n">${money(c.mo)}</td></tr>
+   <tr><td>Herramienta menor (${P.herr} % de mano de obra)</td><td class="n">${money(c.herr)}</td></tr><tr><td>Equipo</td><td class="n">${money(c.eq)}</td></tr>
+   <tr class="cap"><td>COSTO DIRECTO por ${esc(a.unidad)}</td><td class="n">${money(c.cd)}</td></tr>
+   <tr><td>Precio de venta por ${esc(a.unidad)} (con indirectos, imprevistos, utilidad${P.ivaOn?" e IVA":""})</td><td class="n">${money(c.cd*(1+(P.ind+P.imp)/100)*(1+P.util/100)*(P.ivaOn?1+P.iva/100:1))}</td></tr></table></div>`;
+ const card=$("apuCard");
+ $("aN").oninput=e=>{a.nombre=e.target.value;save();};$("aU").oninput=e=>{a.unidad=e.target.value;save();};$("aC").onchange=e=>{a.cap=e.target.value||"Otros";save();rApu();};
+ card.querySelectorAll("select[data-s]").forEach(s=>s.onchange=()=>{a[s.dataset.s][+s.dataset.i].r=s.value;save();rApu();});
+ card.querySelectorAll("input[data-c]").forEach(i=>i.onchange=()=>{a[i.dataset.c][+i.dataset.i].c=+i.value;save();rApu();});
+ card.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{a[b.dataset.d].splice(+b.dataset.i,1);save();rApu();});
+ card.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const k=b.dataset.add;const first=(k==="mats"?S.materiales:k==="mo"?S.mano:S.equipo)[0];if(!first)return;a[k].push({r:first.id,c:k==="mo"?0.1:1});save();rApu();});}
+$("newApu").onclick=()=>{const a={id:uid("a"),nombre:"Nueva actividad",unidad:"m²",cap:"Otros",mats:[],mo:[],eq:[]};S.apus.push(a);curApu=a.id;save();rApu();};
+$("dupApu").onclick=()=>{const a=A(curApu);if(!a)return;const b=JSON.parse(JSON.stringify(a));b.id=uid("a");b.nombre+=" (copia)";S.apus.push(b);curApu=b.id;save();rApu();};
+$("delApu").onclick=()=>{const a=A(curApu);if(!a)return;if(S.items.some(i=>i.a===a.id))return alert("Esta actividad está en el presupuesto. Quítela del presupuesto primero.");if(!confirm("¿Borrar «"+a.nombre+"»?"))return;S.apus=S.apus.filter(x=>x!==a);curApu=null;save();rApu();};
+/* ---------- catálogos ---------- */
+function catalog(tableId,list,cols,used,filter){let h="<tr>"+cols.map(c=>`<th class="${c.n?"n":""}">${c.t}</th>`).join("")+"<th></th></tr>";
+ list.forEach((x,i)=>{if(filter&&!(x.nombre||x.oficio).toLowerCase().includes(filter))return;h+="<tr>"+cols.map(c=>`<td class="${c.n?"n":""}"><input class="${c.n?"num":c.w?"wide":""}" ${c.n?'type="number" step="any"':""} data-i="${i}" data-k="${c.k}" value="${esc(x[c.k])}"></td>`).join("")+`<td><button class="x" data-del="${i}">✕</button></td></tr>`;});
+ $(tableId).innerHTML=h;
+ $(tableId).querySelectorAll("input").forEach(inp=>inp.onchange=()=>{const x=list[+inp.dataset.i];x[inp.dataset.k]=inp.type==="number"?+inp.value:inp.value;save();});
+ $(tableId).querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const x=list[+b.dataset.del];if(used(x.id))return alert("Se usa en un análisis (APU). Quítelo de ahí primero.");list.splice(+b.dataset.del,1);save();render();});}
+const usedIn=k=>id=>S.apus.some(a=>a[k].some(r=>r.r===id));
+function rMat(){catalog("tMat",S.materiales,[{t:"Material",k:"nombre",w:1},{t:"Unidad",k:"unidad"},{t:"Precio unitario C$",k:"precio",n:1},{t:"Desperdicio %",k:"desp",n:1}],usedIn("mats"),$("fMat").value.trim().toLowerCase());}
+$("fMat").oninput=rMat;
+function rMo(){catalog("tMo",S.mano,[{t:"Oficio",k:"oficio",w:1},{t:"Unidad",k:"unidad"},{t:"Jornal C$",k:"jornal",n:1}],usedIn("mo"));
+ $("tMo").querySelectorAll("tr").forEach((tr,i)=>{if(!i){tr.insertAdjacentHTML("beforeend","<th class='n'>Costo real/día</th>");return;}const x=S.mano[i-1];if(x)tr.insertAdjacentHTML("beforeend",`<td class="n">${money(x.jornal*(1+S.params.prest/100))}</td>`);});}
+function rEq(){catalog("tEq",S.equipo,[{t:"Equipo",k:"nombre",w:1},{t:"Unidad",k:"unidad"},{t:"Precio C$",k:"precio",n:1}],usedIn("eq"));}
+$("addMat").onclick=()=>{S.materiales.push({id:uid("m"),nombre:"Nuevo material",unidad:"unidad",precio:0,desp:5});save();rMat();};
+$("addMo").onclick=()=>{S.mano.push({id:uid("o"),oficio:"Nuevo oficio",unidad:"día",jornal:0});save();rMo();};
+$("addEq").onclick=()=>{S.equipo.push({id:uid("e"),nombre:"Nuevo equipo",unidad:"día",precio:0});save();rEq();};
+/* ---------- resumen ---------- */
+function compras(){const need={},days={};for(const it of S.items){const a=A(it.a);if(!a)continue;const q=+it.c||0;
+ for(const r of a.mats){const m=M(r.r);if(m)need[m.id]=(need[m.id]||0)+r.c*q*(1+(+m.desp||0)/100);}for(const r of a.mo)days[r.r]=(days[r.r]||0)+r.c*q;}return {need,days};}
+function rRes(){const T=totals(),P=S.params,tc=+S.proyecto.tc||1;const k=(n,v,big)=>`<div class="k ${big?"big":""}"><small>${n}</small><b>${v}</b></div>`;
+ $("kpis").innerHTML=k("TOTAL",money(T.total),1)+k("En dólares","US$ "+fmt(T.total/tc))+(S.proyecto.area?k("Costo por m²",money(T.total/S.proyecto.area)):"")+k("Costo directo",money(T.cd))+k("Materiales",money(T.mat))+k("Mano de obra",money(T.mo))+k("Herramienta y equipo",money(T.herr+T.eq))+k("Indirectos + imprevistos",money(T.ind+T.imp))+k("Utilidad",money(T.util))+(P.ivaOn?k("IVA",money(T.iva)):"");
+ const caps=Object.entries(T.caps).sort((a,b)=>b[1]-a[1]);$("caps").innerHTML=caps.map(([c,v])=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-weight:700"><span>${esc(c)}</span><span>${money(v)} · ${fmt(v/T.cd*100,1)} %</span></div><div class="bar"><i style="width:${v/T.cd*100}%"></i></div></div>`).join("");
+ const {need,days}=compras();let h=`<tr><th>Material</th><th>Unidad</th><th class="n">Cantidad</th><th class="n">A comprar</th><th class="n">Precio</th><th class="n">Costo</th></tr>`;let tot=0;
+ Object.keys(need).map(M).sort((a,b)=>a.nombre.localeCompare(b.nombre)).forEach(m=>{const q=need[m.id],buy=Math.ceil(q-1e-9);tot+=q*m.precio;h+=`<tr><td>${esc(m.nombre)}</td><td>${esc(m.unidad)}</td><td class="n">${fmt(q,2)}</td><td class="n"><b>${buy}</b></td><td class="n">${money(m.precio)}</td><td class="n">${money(q*m.precio)}</td></tr>`;});
+ $("tCompra").innerHTML=h+`<tr class="cap"><td colspan="5">Total materiales</td><td class="n">${money(tot)}</td></tr>`;
+ let d=`<tr><th>Oficio</th><th class="n">Días-hombre</th><th class="n">Costo con prestaciones</th></tr>`;let td=0;Object.keys(days).map(O).filter(Boolean).forEach(o=>{const c=days[o.id]*o.jornal*(1+P.prest/100);td+=days[o.id];d+=`<tr><td>${esc(o.oficio)}</td><td class="n">${fmt(days[o.id],1)}</td><td class="n">${money(c)}</td></tr>`;});
+ const cuadrilla=5;$("tDias").innerHTML=d+`<tr class="cap"><td>Total</td><td class="n">${fmt(td,1)} días-hombre</td><td class="n">≈ ${fmt(td/cuadrilla/6,1)} semanas con ${cuadrilla} trabajadores</td></tr>`;}
+/* ---------- calculadoras ---------- */
+function rCalc(){const v=id=>+$(id).value||0;const go=()=>{
+ const muro=Math.max(0,v("cwL")*v("cwH")-v("cwV"));$("cwR").innerHTML=`Área: ${fmt(muro)} m²<br>Bloques: ${Math.ceil(muro*12.5*1.05)} (con 5 %)<br>Cemento (pegado): ${fmt(muro*0.28,1)} bolsas · Arena: ${fmt(muro*0.03,2)} m³`;
+ const vol=v("ccL")*v("ccA")*v("ccE");$("ccR").innerHTML=`Volumen: ${fmt(vol,3)} m³<br>Cemento: ${fmt(vol*9.5*1.03,1)} bolsas · Arena: ${fmt(vol*0.55*1.1,2)} m³ · Grava: ${fmt(vol*0.75*1.08,2)} m³ (3000 psi)`;
+ const L=v("ctL")+2*v("ctV"),W=v("ctA")+2*v("ctV"),f=Math.sqrt(1+(v("ctP")/100)**2),at=L*W*f;$("ctR").innerHTML=`Área de techo: ${fmt(at)} m²<br>Láminas de zinc 12': ${Math.ceil(at*0.4*1.05)} · Perlines 20': ${Math.ceil(at*0.18*1.03)}<br>Cumbrera: ${fmt(L,1)} ml · Tornillos: ${Math.ceil(at*6*1.05)}`;
+ const ap=v("cpL")*v("cpA");$("cpR").innerHTML=`Área: ${fmt(ap)} m²<br>Cerámica: ${fmt(ap*1.05,1)} m² · Pegamento: ${Math.ceil(ap*0.17*1.05)} bolsas<br>Repello: cemento ${fmt(ap*0.15*1.03,1)} bolsas · arena ${fmt(ap*0.02*1.1,2)} m³`;};
+ document.querySelectorAll('section[data-tab="calc"] input').forEach(i=>i.oninput=go);go();}
+/* ---------- archivos ---------- */
+function printView(){const T=totals(),p=S.proyecto,P=S.params;let rows="",n=0;const caps=[...new Set(S.items.map(it=>(A(it.a)||{}).cap).filter(Boolean))];
+ for(const cap of caps){rows+=`<tr class="cap"><td colspan="6">${esc(cap)}</td></tr>`;S.items.forEach(it=>{const a=A(it.a);if(!a||a.cap!==cap)return;n++;const pu=apuCost(a).cd;rows+=`<tr><td>${n}</td><td>${esc(a.nombre)}</td><td>${esc(a.unidad)}</td><td class="n">${fmt(it.c)}</td><td class="n">${money(pu)}</td><td class="n">${money(pu*it.c)}</td></tr>`;});}
+ const line=(t,v,b)=>`<tr${b?' class="cap"':""}><td colspan="5">${t}</td><td class="n">${v}</td></tr>`;
+ $("print").innerHTML=`<div class="ph"><div><h1>PRESUPUESTO DE OBRA</h1><b>${esc(p.nombre)}</b><br>Cliente: ${esc(p.cliente||"—")} · Lugar: ${esc(p.lugar||"—")}</div><div style="text-align:right">Fecha: ${esc(p.fecha)}<br>Área: ${fmt(p.area||0)} m²<br>Elaboró: ${esc(p.elaboro||"—")}</div></div>
+ <table><tr><th>#</th><th>Actividad</th><th>Unidad</th><th class="n">Cantidad</th><th class="n">P. unitario</th><th class="n">Subtotal</th></tr>${rows}
+ ${line("COSTO DIRECTO",money(T.cd),1)}${line("Indirectos ("+P.ind+" %)",money(T.ind))}${line("Imprevistos ("+P.imp+" %)",money(T.imp))}${line("Utilidad ("+P.util+" %)",money(T.util))}${line("SUBTOTAL",money(T.sub),1)}${P.ivaOn?line("IVA ("+P.iva+" %)",money(T.iva)):""}${line("TOTAL",money(T.total),1)}${line("Equivalente en dólares (TC "+p.tc+")","US$ "+fmt(T.total/(+p.tc||1)))}${p.area?line("Costo por m²",money(T.total/p.area)):""}</table>
+ <p style="font-size:10px;color:#555;margin-top:10px">Precios unitarios calculados por análisis de materiales (con desperdicio), mano de obra (con ${P.prest} % de prestaciones), herramienta menor (${P.herr} %) y equipo. Precios sujetos a cambio sin previo aviso.</p>
+ <div style="display:flex;justify-content:space-around;margin-top:40px"><div style="text-align:center;border-top:1px solid #333;width:200px;padding-top:4px">Elaborado por</div><div style="text-align:center;border-top:1px solid #333;width:200px;padding-top:4px">Aceptado por el cliente</div></div>`;}
+$("bPrint").onclick=()=>{printView();setTimeout(()=>window.print(),50);};
+$("bCsv").onclick=()=>{const T=totals();const q=s=>'"'+String(s).replace(/"/g,'""')+'"';const nf=x=>(Math.round(x*100)/100).toString().replace(".",",");
+ let csv="﻿"+["Capítulo","Actividad","Unidad","Cantidad","Precio unitario","Subtotal"].map(q).join(";")+"\n";
+ S.items.forEach(it=>{const a=A(it.a);if(!a)return;const pu=apuCost(a).cd;csv+=[q(a.cap),q(a.nombre),q(a.unidad),nf(it.c),nf(pu),nf(pu*it.c)].join(";")+"\n";});
+ [["Costo directo",T.cd],["Indirectos",T.ind],["Imprevistos",T.imp],["Utilidad",T.util],["IVA",T.iva],["TOTAL",T.total]].forEach(([n,v])=>csv+=[q(""),q(n),"","","",nf(v)].join(";")+"\n");
+ dl(new Blob([csv],{type:"text/csv;charset=utf-8"}),(S.proyecto.nombre||"presupuesto")+".csv");};
+$("bSave").onclick=()=>dl(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),(S.proyecto.nombre||"presupuesto")+".json");
+$("fOpen").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.items||!d.apus)throw 0;S=d;save();showTab("presupuesto");}catch(err){alert("Ese archivo no es un presupuesto válido.");}});e.target.value="";};
+$("bNew").onclick=()=>{if(!confirm("¿Empezar un presupuesto nuevo? Se cargan los precios de referencia y se borra el actual (guárdelo antes con «Guardar archivo»)."))return;S=fromBase();save();showTab("proyecto");};
+function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name.replace(/[\\/:*?"<>|]/g,"_");document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+load();showTab("proyecto");
+window.__p={get S(){return S;},totals,apuCost,showTab};
+</script>
+</body></html>
