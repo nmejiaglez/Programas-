@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tocadiscos libre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, de tienda de discos de barrio; nada de anuncios ni suscripciones.
+   IDEA: un tocadiscos: el disco gira mientras suena y la etiqueta lleva el título.
+   PICTURE: vinilo grande con surcos, brazo y un anillo de barras que baila con la música.
+   COLOUR and TYPE: carbón #121417, turquesa #1fd1c1, amarillo etiqueta #ffcc33; Archivo.
+   LAYOUT: disco y controles arriba; lista / radio en pestañas debajo; una columna en móvil. */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f2,#121417);--card:light-dark(#ffffff,#1b1f24);--ink:light-dark(#121417,#eef3f2);--mut:light-dark(#4d5a60,#9aa8ae);--line:light-dark(#d5dfdf,#2a3037);--acc:#1fd1c1;--accInk:#062a27;--lab:#ffcc33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 4px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 22px}
+.deck{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,34px)}
+.tt{position:relative;aspect-ratio:1;width:100%;max-width:460px;margin:auto}
+.tt canvas{position:absolute;inset:0;width:100%;height:100%}
+.rec{position:absolute;inset:11%;border-radius:50%;background:repeating-radial-gradient(circle,#0b0c0e 0 2px,#1a1c20 2px 3px);box-shadow:0 18px 40px #0007,inset 0 0 0 2px #2b2f35;display:grid;place-items:center}
+.rec::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,#fff0 0 40deg,#ffffff1c 60deg,#fff0 90deg,#fff0 220deg,#ffffff14 240deg,#fff0 270deg)}
+.label{width:36%;aspect-ratio:1;border-radius:50%;background:var(--lab);color:#2a1d00;display:grid;place-items:start center;text-align:center;padding:20% 12% 0;font-weight:800;font-size:clamp(9px,1.6vw,13px);line-height:1.15;overflow:hidden;position:relative}
+.label::after{content:"";position:absolute;inset:0;margin:auto;width:10%;height:10%;aspect-ratio:1;border-radius:50%;background:#121417}
+.spin{animation:sp 3.2s linear infinite}.paused{animation-play-state:paused}
+@keyframes sp{to{transform:rotate(360deg)}}
+.arm{position:absolute;right:2%;top:4%;width:44%;height:60%;transform-origin:88% 8%;transform:rotate(-22deg);transition:transform .6s;pointer-events:none}
+.arm.on{transform:rotate(0deg)}
+.now{font-size:clamp(20px,2.6vw,28px);font-weight:800;line-height:1.15;margin:0 0 4px;overflow-wrap:anywhere}
+.src{color:var(--mut);margin:0 0 18px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button,.btn{font:inherit;min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 14px;display:inline-grid;place-items:center}
+button:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+button.big{width:64px;height:64px;border-radius:50%;background:var(--acc);color:var(--accInk);border:0;font-size:22px}
+button.on{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+svg.i{width:20px;height:20px;fill:currentColor}
+.seek{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:16px 0;font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.vol{display:flex;align-items:center;gap:8px;flex:1 1 140px}
+.tabs{display:flex;gap:8px;margin:26px 0 14px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:18px;text-align:center;color:var(--mut);margin-bottom:12px}
+.drop.hot{border-color:var(--acc);color:var(--ink)}
+.btn input{display:none}
+.btn.pri{background:var(--acc);color:var(--accInk);border:0;font-weight:600}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+li .n{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+li .t{background:none;border:0;justify-content:start;text-align:left;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+li .t small{display:block;color:var(--mut);font-size:13px}
+li.cur .t{color:var(--acc);font-weight:600}
+li .x{border:0;background:none;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.row input[type=search]{flex:1 1 220px;font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
+.chips button{min-height:36px;border-radius:999px;font-size:14px}
+.msg{color:var(--mut);padding:14px 4px}
+.note{font-size:13px;color:var(--mut);margin-top:22px}
+[hidden]{display:none!important}
+@media(max-width:700px){.deck{grid-template-columns:minmax(0,1fr)}.tt{max-width:320px}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.arm{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Tocadiscos libre</h1>
+  <p class="sub">Tu música y miles de radios del mundo, sin anuncios ni cuentas.</p>
+
+  <section class="deck">
+    <div class="tt">
+      <canvas id="viz"></canvas>
+      <div class="rec spin paused" id="rec"><div class="label" id="lab">Sin disco</div></div>
+      <svg class="arm" id="arm" viewBox="0 0 100 140" aria-hidden="true">
+        <circle cx="88" cy="11" r="10" fill="#8a949c"/><circle cx="88" cy="11" r="4" fill="#2b2f35"/>
+        <path d="M88 11 L70 110 L52 128" stroke="#c9d1d6" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <rect x="40" y="122" width="20" height="13" rx="3" fill="#8a949c" transform="rotate(-40 50 128)"/>
+      </svg>
+    </div>
+    <div>
+      <p class="now" id="now">Elige una canción o una radio</p>
+      <p class="src" id="src">Añade archivos de tu teléfono o computadora, o busca una emisora.</p>
+      <div class="seek"><span id="cur">0:00</span><input type="range" id="pos" min="0" max="1000" value="0" aria-label="Posición"><span id="dur">0:00</span></div>
+      <div class="ctl">
+        <button id="shuf" title="Aleatorio" aria-label="Aleatorio"><svg class="i" viewBox="0 0 24 24"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2zM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4zm.3 9.4-1.4 1.4 3.1 3.1-2 2H20v-5.5l-2 2z"/></svg></button>
+        <button id="prev" aria-label="Anterior"><svg class="i" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+        <button class="big" id="play" aria-label="Reproducir"><svg class="i" viewBox="0 0 24 24" id="pi"><path d="M8 5v14l11-7z"/></svg></button>
+        <button id="next" aria-label="Siguiente"><svg class="i" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6zM16 6h2v12h-2z"/></svg></button>
+        <button id="rep" title="Repetir" aria-label="Repetir"><svg class="i" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+        <label class="vol"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Volumen"></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="mia">Mi música</button>
+    <button role="tab" aria-selected="false" data-tab="radio">Radio en vivo</button>
+  </div>
+
+  <section id="mia">
+    <div class="drop" id="drop">
+      <p style="margin:0 0 10px">Arrastra aquí tus canciones (MP3, M4A, OGG, WAV, FLAC) o</p>
+      <label class="btn pri">Añadir canciones<input type="file" id="file" accept="audio/*" multiple></label>
+      <label class="btn">Añadir carpeta<input type="file" id="dir" webkitdirectory multiple></label>
+    </div>
+    <ol id="list"></ol>
+    <p class="msg" id="empty">Tu lista está vacía. Las canciones se quedan en tu equipo: nada se sube a internet.</p>
+  </section>
+
+  <section id="radio" hidden>
+    <form class="row" id="rform">
+      <input type="search" id="q" placeholder="Busca por nombre, ciudad o género…" aria-label="Buscar emisora">
+      <button class="btn pri" type="submit">Buscar</button>
+    </form>
+    <div class="row chips" id="chips"></div>
+    <ol id="rlist"></ol>
+    <p class="msg" id="rmsg">Toca un botón de arriba o busca una emisora.</p>
+  </section>
+
+  <p class="note">Música legal y gratis: tus propios archivos y emisoras de radio públicas del directorio abierto Radio Browser. Teclas: espacio = pausa, ← → = 10 s, N = siguiente.</p>
+</main>
+
+<audio id="aL" preload="metadata"></audio>
+<audio id="aR" preload="none"></audio>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const aL=$('aL'),aR=$('aR'),list=$('list'),rlist=$('rlist');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>!isFinite(t)?'en vivo':Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+let tracks=[],idx=-1,mode='L',shuffle=store.get('shuf',false),repeat=store.get('rep',false),actx,an,data;
+const audio=()=>mode==='L'?aL:aR;
+
+/* volumen y modos recordados */
+$('vol').value=store.get('vol',0.8);aL.volume=aR.volume=+$('vol').value;
+$('vol').oninput=e=>{aL.volume=aR.volume=+e.target.value;store.set('vol',+e.target.value)};
+const syncModes=()=>{$('shuf').classList.toggle('on',shuffle);$('rep').classList.toggle('on',repeat)};syncModes();
+$('shuf').onclick=()=>{shuffle=!shuffle;store.set('shuf',shuffle);syncModes()};
+$('rep').onclick=()=>{repeat=!repeat;store.set('rep',repeat);syncModes()};
+
+/* pestañas */
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $('mia').hidden=b.dataset.tab!=='mia';$('radio').hidden=b.dataset.tab!=='radio';
+});
+
+/* archivos propios */
+const clean=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();
+function addFiles(fs){
+  const au=[...fs].filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|webm)$/i.test(f.name));
+  au.sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,'es',{numeric:true}));
+  for(const f of au){const n=clean(f.name),p=n.split(' - ');tracks.push({url:URL.createObjectURL(f),title:p.length>1?p.slice(1).join(' - '):n,artist:p.length>1?p[0]:(f.webkitRelativePath.split('/').slice(-2,-1)[0]||'Mi música')})}
+  renderList();if(idx<0&&tracks.length)load(0,false);
+}
+$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('dir').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const drop=$('drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('hot')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('hot')}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+
+function renderList(){
+  $('empty').hidden=tracks.length>0;
+  list.innerHTML=tracks.map((t,i)=>`<li class="${mode==='L'&&i===idx?'cur':''}"><span class="n">${i+1}</span><button class="t" data-i="${i}">${esc(t.title)}<small>${esc(t.artist)}</small></button><button class="x" data-x="${i}" aria-label="Quitar">✕</button></li>`).join('');
+}
+list.onclick=e=>{
+  const t=e.target.closest('[data-i]'),x=e.target.closest('[data-x]');
+  if(t)load(+t.dataset.i,true);
+  if(x){const i=+x.dataset.x;URL.revokeObjectURL(tracks[i].url);tracks.splice(i,1);
+    if(i===idx){aL.pause();aL.removeAttribute('src');idx=-1;if(tracks.length)load(Math.min(i,tracks.length-1),false);else show('Elige una canción o una radio','')}
+    else if(i<idx)idx--;renderList()}
+};
+
+/* visualizador (solo archivos propios: las radios no permiten analizar su audio) */
+function initViz(){if(actx)return;try{actx=new (window.AudioContext||window.webkitAudioContext)();const s=actx.createMediaElementSource(aL);an=actx.createAnalyser();an.fftSize=256;s.connect(an);an.connect(actx.destination);data=new Uint8Array(an.frequencyBinCount)}catch{actx=null}}
+const cv=$('viz'),cx=cv.getContext('2d');
+function frame(){
+  const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
+  const W=cv.width,c=W/2,R0=W*0.395;cx.clearRect(0,0,W,W);
+  const n=64,live=audio()&&!audio().paused;
+  if(an&&mode==='L')an.getByteFrequencyData(data);
+  for(let i=0;i<n;i++){
+    let v=an&&mode==='L'&&live?data[Math.floor(i*data.length/n/1.4)]/255:(live?0.25+0.2*Math.sin(Date.now()/300+i):0.05);
+    const a=i/n*Math.PI*2-Math.PI/2,L=W*0.012+v*W*0.085;
+    cx.strokeStyle=i%2?'#1fd1c1':'#ffcc33';cx.lineWidth=W*0.012;cx.lineCap='round';cx.beginPath();
+    cx.moveTo(c+Math.cos(a)*R0,c+Math.sin(a)*R0);cx.lineTo(c+Math.cos(a)*(R0+L),c+Math.sin(a)*(R0+L));cx.stroke();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* reproducción */
+function show(title,sub){$('now').textContent=title;$('src').textContent=sub;$('lab').textContent=title.length>28?title.slice(0,26)+'…':title;document.title=title&&title!=='Elige una canción o una radio'?title+' · Tocadiscos':'Tocadiscos libre'}
+function load(i,go){
+  if(!tracks[i])return;aR.pause();mode='L';idx=i;aL.src=tracks[i].url;show(tracks[i].title,tracks[i].artist);renderList();renderRadio();
+  if(go)play();
+}
+async function play(){
+  const a=audio();if(!a.src)return;
+  if(mode==='L'){initViz();actx?.state==='suspended'&&actx.resume()}
+  try{await a.play()}catch(err){if(mode==='R')$('src').textContent='Esta emisora no responde ahora. Prueba otra.'}
+}
+const pause=()=>audio().pause();
+$('play').onclick=()=>{const a=audio();if(!a.src&&tracks.length)return load(0,true);a.paused?play():pause()};
+function step(d){
+  if(mode!=='L'||!tracks.length){if(mode==='R')stepRadio(d);return}
+  if(d<0&&aL.currentTime>3){aL.currentTime=0;return}
+  let n=shuffle&&tracks.length>1?(idx+1+Math.floor(Math.random()*(tracks.length-1)))%tracks.length:idx+d;
+  if(n>=tracks.length){if(!repeat){aL.pause();aL.currentTime=0;return}n=0}
+  if(n<0)n=tracks.length-1;load(n,true);
+}
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+aL.onended=()=>step(1);
+const setUI=()=>{const a=audio(),p=!a.paused;$('pi').innerHTML=p?'<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('play').setAttribute('aria-label',p?'Pausa':'Reproducir');$('rec').classList.toggle('paused',!p);$('arm').classList.toggle('on',p)};
+[aL,aR].forEach(a=>['play','pause','ended'].forEach(ev=>a.addEventListener(ev,setUI)));
+let dragging=false;$('pos').oninput=()=>{dragging=true};
+$('pos').onchange=e=>{const a=audio();if(isFinite(a.duration))a.currentTime=e.target.value/1000*a.duration;dragging=false};
+setInterval(()=>{const a=audio();$('cur').textContent=fmt(a.currentTime||0);$('dur').textContent=mode==='R'&&a.src?'en vivo':fmt(a.duration||0);$('pos').disabled=mode==='R';if(!dragging&&isFinite(a.duration)&&a.duration)$('pos').value=a.currentTime/a.duration*1000},250);
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
+  if(e.code==='Space'){e.preventDefault();$('play').click()}
+  else if(e.key==='ArrowRight'&&mode==='L')aL.currentTime+=10;else if(e.key==='ArrowLeft'&&mode==='L')aL.currentTime-=10;
+  else if(e.key.toLowerCase()==='n')step(1)});
+if('mediaSession' in navigator){const m=navigator.mediaSession;m.setActionHandler('play',play);m.setActionHandler('pause',pause);m.setActionHandler('nexttrack',()=>step(1));m.setActionHandler('previoustrack',()=>step(-1))}
+
+/* radio (directorio público Radio Browser) */
+let stations=[],ridx=-1;
+const API='https://de1.api.radio-browser.info/json/stations/';
+const presets=[['Nicaragua','bycountryexact/Nicaragua?'],['Latinas','bytag/latin?'],['Salsa','bytag/salsa?'],['Bachata','bytag/bachata?'],['Románticas','bytag/romantic?'],['Rock','bytag/rock?'],['Clásica','bytag/classical?'],['Jazz','bytag/jazz?'],['Noticias','bytag/news?language=spanish&']];
+$('chips').innerHTML=presets.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('[data-p]');if(b)searchR(presets[+b.dataset.p][1])};
+$('rform').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(q)searchR('search?name='+encodeURIComponent(q)+'&')};
+async function searchR(path){
+  $('rmsg').hidden=false;$('rmsg').textContent='Buscando emisoras…';rlist.innerHTML='';
+  try{
+    const r=await fetch(API+path+'hidebroken=true&order=clickcount&reverse=true&limit=60');
+    if(!r.ok)throw 0;let s=await r.json();
+    if(location.protocol==='https:')s=s.filter(x=>String(x.url_resolved).startsWith('https:'));
+    stations=s.filter(x=>x.url_resolved).slice(0,40);ridx=-1;renderRadio();
+    $('rmsg').textContent=stations.length?'':'No encontré emisoras con ese nombre.';$('rmsg').hidden=!!stations.length;
+  }catch{
+    $('rmsg').textContent='No se pudo conectar al directorio de radios. Si estás viendo esto dentro de Claude, descarga el archivo index.html y ábrelo en Chrome o Edge: ahí la radio funciona.';
+  }
+}
+function renderRadio(){
+  rlist.innerHTML=stations.map((s,i)=>`<li class="${mode==='R'&&i===ridx?'cur':''}"><span class="n">${i+1}</span><button class="t" data-r="${i}">${esc(s.name.trim())}<small>${esc([s.state,s.country,s.tags.split(',').slice(0,3).join(', ')].filter(Boolean).join(' · '))}</small></button><span></span></li>`).join('');
+}
+rlist.onclick=e=>{const b=e.target.closest('[data-r]');if(b)tune(+b.dataset.r)};
+function tune(i){const s=stations[i];if(!s)return;aL.pause();mode='R';ridx=i;aR.src=s.url_resolved;show(s.name.trim(),[s.country,s.tags.split(',').slice(0,2).join(', ')].filter(Boolean).join(' · ')||'Radio en vivo');renderRadio();renderList();play()}
+function stepRadio(d){if(stations.length)tune((ridx+d+stations.length)%stations.length)}
+aR.onerror=()=>{if(mode==='R'&&aR.src)$('src').textContent='Esta emisora no responde ahora. Prueba otra.'};
+}
+</script>
+</body>
+</html>
